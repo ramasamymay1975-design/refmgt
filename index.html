@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MVM Library" />
+  <title>MVM Central Library | M.V. Muthiah Govt. Arts College for Women</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRCode.js for scannable entrance QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              925: '#022c22',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar hiding for horizontal pill strips & clean mobile feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* WordPress injected article typography inside in-app reader */
+    .wp-article-body p {
+      margin-bottom: 0.95rem;
+      line-height: 1.65;
+      color: #334155;
+      font-size: 0.95rem;
+    }
+    .wp-article-body h1, .wp-article-body h2, .wp-article-body h3, .wp-article-body h4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .wp-article-body a {
+      color: #059669;
+      text-decoration: underline;
+      word-break: break-word;
+    }
+    .wp-article-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      margin: 0.75rem 0;
+    }
+    .wp-article-body ul, .wp-article-body ol {
+      padding-left: 1.25rem;
+      margin-bottom: 0.95rem;
+      color: #334155;
+    }
+    .wp-article-body li {
+      margin-bottom: 0.35rem;
+      list-style-type: disc;
+    }
+    .wp-article-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .wp-article-body th, .wp-article-body td {
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem;
+      text-align: left;
+    }
+
+    /* Subtle slide-up animation for modals */
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+
+  <!-- Centered Mobile App Viewport Frame (max-w-[480px] on desktop, full width on mobile) -->
+  <div id="app-shell" class="mx-auto w-full max-w-[480px] min-h-screen bg-slate-50 sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[2rem] sm:shadow-2xl sm:border sm:border-slate-300/80 flex flex-col relative overflow-x-hidden">
+
+    <!-- ==================== TOP APP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white px-4 pt-3.5 pb-3 shadow-md sm:rounded-t-[2rem]">
+      <div class="flex items-start justify-between gap-2">
+        <!-- Institutional Emblem + Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0 shadow-inner">
+            <i data-lucide="book-open-check" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display font-extrabold text-base tracking-tight truncate">MVM Central Library</h1>
+            </div>
+            <p class="text-[11px] text-emerald-100/90 leading-tight truncate">M.V. Muthiah Govt. Arts College for Women, Dindigul</p>
+          </div>
+        </div>
+
+        <!-- Top Right Quick Action: Share / QR -->
+        <button onclick="openQrModal()" aria-label="Share App QR Code" class="shrink-0 min-h-[40px] px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold border border-white/15">
+          <i data-lucide="qr-code" class="w-4 h-4 text-amber-300"></i>
+          <span>QR / Install</span>
+        </button>
+      </div>
+
+      <!-- Sub-header Status Strip -->
+      <div class="mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between text-[11px]">
+        <div id="library-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-400/30 font-medium">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="status-text">Checking Hours...</span>
+        </div>
+        <span class="text-emerald-100/85 font-medium">Mon–Fri • 9:30 AM – 5:00 PM</span>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SCROLLABLE CONTENT ==================== -->
+    <main id="main-content" class="flex-1 pb-24 px-4 pt-4 space-y-5">
+
+      <!-- ==================== TAB 1: HOME / BLOG FEED ==================== -->
+      <section id="tab-home" class="space-y-4">
+
+        <!-- Search Bar -->
+        <form onsubmit="handleSearchSubmit(event)" class="relative flex items-center">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+          <input
+            id="feed-search-input"
+            type="search"
+            oninput="filterFeedLocally(this.value)"
+            placeholder="Filter posts or press Enter to search blog..."
+            class="w-full min-h-[44px] pl-10 pr-20 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40 focus:border-emerald-600"
+          />
+          <button type="submit" class="absolute right-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition">
+            Web Search
+          </button>
+        </form>
+
+        <!-- Featured Banner Card -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 via-amber-500 to-yellow-500 p-4 text-emerald-950 shadow-sm border border-amber-400">
+          <div class="relative z-10 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-950/15 text-emerald-950 text-[10px] font-bold uppercase tracking-wider">
+                Digital Library Companion
+              </span>
+              <h2 class="font-display font-extrabold text-base leading-snug">
+                Explore Official Library Blogs, E-Journals &amp; Question Banks
+              </h2>
+              <p class="text-xs text-emerald-950/85 leading-relaxed">
+                Switch between all 4 MVMGAC library WordPress portals below or tap any update to read right inside the app.
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-950/10 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-6 h-6 text-emerald-950"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Portal Switcher Pills -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Library Blog Stream</span>
+            <button onclick="refreshCurrentFeed()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-emerald-50">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <div id="blog-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="selectBlogSource('main')" data-blog="main" class="blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm transition">
+              Main Library Blog
+            </button>
+            <button onclick="selectBlogSource('dgl')" data-blog="dgl" class="blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+              Dindigul Portal
+            </button>
+            <button onclick="selectBlogSource('sgcom')" data-blog="sgcom" class="blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+              SGCom Library
+            </button>
+            <button onclick="selectBlogSource('reports')" data-blog="reports" class="blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+              Library Reports
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Blog Source Strip -->
+        <div id="active-blog-bar" class="flex items-center justify-between bg-emerald-50/90 border border-emerald-200/80 rounded-xl px-3 py-2 text-xs">
+          <div class="truncate pr-2">
+            <span class="font-semibold text-emerald-900" id="active-blog-title">librarymvmgac.wordpress.com</span>
+            <span id="feed-mode-badge" class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-200/70 text-emerald-900 text-[10px] font-bold">Live Feed</span>
+          </div>
+          <a id="active-blog-external" href="https://librarymvmgac.wordpress.com" target="_blank" rel="noopener noreferrer" class="shrink-0 font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">
+            <span>Visit Site</span>
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+
+        <!-- Posts List Container -->
+        <div id="posts-container" class="space-y-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: E-RESOURCES ==================== -->
+      <section id="tab-eresources" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-display font-extrabold text-lg text-slate-900">Academic E-Resources</h2>
+            <p class="text-xs text-slate-500">One-tap access to catalogs, e-journals &amp; repositories</p>
+          </div>
+          <button onclick="openAddResourceModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Link</span>
+          </button>
+        </div>
+
+        <!-- E-Resource Cards Grid -->
+        <div id="eresources-grid" class="grid grid-cols-1 gap-3">
+          <!-- Rendered dynamically from default + localStorage -->
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <p class="leading-relaxed">
+            <strong>Tip for Librarians &amp; Staff:</strong> Tap <strong>+ Add Link</strong> above to pin your college's latest Web OPAC IP, Google Drive Question Bank folder, or department e-resource links directly onto this device.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LIBRARY SERVICES ==================== -->
+      <section id="tab-services" class="hidden space-y-4">
+        <div>
+          <h2 class="font-display font-extrabold text-lg text-slate-900">Library Services &amp; Rules</h2>
+          <p class="text-xs text-slate-500">Hours, borrowing privileges &amp; direct librarian desk</p>
+        </div>
+
+        <!-- Accordion: Library Timings & General Rules -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button onclick="toggleAccordion('acc-hours')" class="w-full min-h-[52px] px-4 py-3.5 flex items-center justify-between text-left font-display font-bold text-sm text-slate-900 hover:bg-slate-50">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+              <span>Working Hours &amp; Reading Room</span>
+            </span>
+            <i data-lucide="chevron-down" id="icon-acc-hours" class="w-4 h-4 text-slate-400 transition-transform rotate-180"></i>
+          </button>
+          <div id="acc-hours" class="px-4 pb-4 pt-1 text-xs text-slate-600 space-y-2 border-t border-slate-100">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="font-semibold text-slate-700">Monday – Friday</span>
+              <span class="font-bold text-emerald-700">9:30 AM – 5:00 PM</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="font-semibold text-slate-700">Circulation Counter</span>
+              <span>10:00 AM – 4:30 PM</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="font-semibold text-slate-700">Weekends &amp; Govt. Holidays</span>
+              <span class="text-rose-600 font-semibold">Closed</span>
+            </div>
+            <p class="text-[11px] text-slate-500 pt-1">
+              Students must carry their valid College ID card when entering the library and borrowing books.
+            </p>
+          </div>
+        </div>
+
+        <!-- Accordion: Borrowing Privileges -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button onclick="toggleAccordion('acc-borrowing')" class="w-full min-h-[52px] px-4 py-3.5 flex items-center justify-between text-left font-display font-bold text-sm text-slate-900 hover:bg-slate-50">
+            <span class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="book-copy" class="w-4 h-4"></i>
+              </span>
+              <span>Borrowing Limits &amp; Loan Period</span>
+            </span>
+            <i data-lucide="chevron-down" id="icon-acc-borrowing" class="w-4 h-4 text-slate-400 transition-transform"></i>
+          </button>
+          <div id="acc-borrowing" class="hidden px-4 pb-4 pt-2 text-xs text-slate-600 space-y-2 border-t border-slate-100">
+            <div class="grid grid-cols-3 gap-2 font-bold text-slate-800 bg-slate-100 p-2 rounded-lg">
+              <span>Category</span>
+              <span class="text-center">Max Books</span>
+              <span class="text-right">Duration</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 px-2 py-1 border-b border-slate-100">
+              <span>UG Students</span>
+              <span class="text-center font-semibold">3 Books</span>
+              <span class="text-right">14 Days</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 px-2 py-1 border-b border-slate-100">
+              <span>PG Students</span>
+              <span class="text-center font-semibold">5 Books</span>
+              <span class="text-right">14 Days</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 px-2 py-1 border-b border-slate-100">
+              <span>Research Scholars</span>
+              <span class="text-center font-semibold">8 Books</span>
+              <span class="text-right">30 Days</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 px-2 py-1">
+              <span>Faculty Members</span>
+              <span class="text-center font-semibold">15 Books</span>
+              <span class="text-right">1 Semester</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ask a Librarian / Book Recommendation Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm text-slate-900">Ask a Librarian / Book Request</h3>
+              <p class="text-[11px] text-slate-500">Request new titles, articles, or reference help</p>
+            </div>
+          </div>
+
+          <form id="librarian-form" onsubmit="submitLibrarianQuery(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student / Faculty Name *</label>
+              <input type="text" id="req-name" required placeholder="e.g., K. Priya" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Dept / Roll No *</label>
+                <input type="text" id="req-dept" required placeholder="e.g., III B.Sc CS" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Request Type</label>
+                <select id="req-type" class="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-600">
+                  <option value="Book Recommendation">Book Recommendation</option>
+                  <option value="Question Paper Request">Question Paper Request</option>
+                  <option value="E-Resource / N-LIST Help">E-Resource / N-LIST Help</option>
+                  <option value="General Library Query">General Query</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Book Title / Author / Message *</label>
+              <textarea id="req-message" rows="3" required placeholder="Enter book title, author, subject, or your reference question..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="sendViaWhatsApp()" class="min-h-[44px] px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Send via WhatsApp</span>
+              </button>
+              <button type="submit" class="min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                <span>Email / Save Log</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Saved Local Inquiries Preview -->
+          <div id="saved-queries-box" class="hidden pt-2 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">Recent Logged Requests</span>
+              <button onclick="clearSavedQueries()" class="text-[11px] text-rose-600 font-semibold">Clear</button>
+            </div>
+            <div id="saved-queries-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PORTALS & INFO ==================== -->
+      <section id="tab-portals" class="hidden space-y-4">
+        <div>
+          <h2 class="font-display font-extrabold text-lg text-slate-900">Official WordPress Portals</h2>
+          <p class="text-xs text-slate-500">All 4 MVMGAC Dindigul library digital portals</p>
+        </div>
+
+        <!-- 4 Official Portals Directory -->
+        <div class="space-y-2.5">
+          <a href="https://librarymvmgac.wordpress.com" target="_blank" rel="noopener noreferrer" class="block bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 font-bold">1</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-emerald-700">MVMGAC Central Library Main Portal</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Primary library blog for circulars, new arrivals, e-resources, and student announcements.</p>
+                  <span class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-700">librarymvmgac.wordpress.com</span>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-emerald-700 shrink-0 mt-1"></i>
+            </div>
+          </a>
+
+          <a href="https://librarymvmgacdgl.wordpress.com" target="_blank" rel="noopener noreferrer" class="block bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0 font-bold">2</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-emerald-700">MVMGAC Dindigul Library Portal</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Campus-specific collections, department guides, and digital services for Dindigul students.</p>
+                  <span class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-700">librarymvmgacdgl.wordpress.com</span>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-emerald-700 shrink-0 mt-1"></i>
+            </div>
+          </a>
+
+          <a href="https://librarymvmgacsgcom.wordpress.com" target="_blank" rel="noopener noreferrer" class="block bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-bold">3</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-emerald-700">MVMGAC SGCom Library Portal</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Subject gateways, academic resources, and specialized commerce/study materials.</p>
+                  <span class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-700">librarymvmgacsgcom.wordpress.com</span>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-emerald-700 shrink-0 mt-1"></i>
+            </div>
+          </a>
+
+          <a href="https://librarymvmgacreports.wordpress.com" target="_blank" rel="noopener noreferrer" class="block bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 shadow-sm transition group">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0 font-bold">4</div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-emerald-700">MVMGAC Library Reports &amp; Events</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Annual reports, user orientation programs, book exhibitions, and NAAC documentation.</p>
+                  <span class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-700">librarymvmgacreports.wordpress.com</span>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-emerald-700 shrink-0 mt-1"></i>
+            </div>
+          </a>
+        </div>
+
+        <!-- Entrance QR Poster Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 text-center space-y-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+              Library Entrance Display
+            </span>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-1">Scan to Open Library Mobile App</h3>
+            <p class="text-xs text-slate-500">Print or display this QR code at the circulation desk for students</p>
+          </div>
+
+          <div class="inline-flex p-3 bg-white rounded-2xl border-2 border-emerald-700/20 shadow-inner">
+            <div id="inline-qrcode"></div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2">
+            <button onclick="copyAppLink()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy App Link</span>
+            </button>
+            <button onclick="openQrModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              <span>Full Screen QR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- How to Install (Add to Home Screen) Guide -->
+        <div class="bg-gradient-to-br from-emerald-900 to-teal-900 text-white rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex items-center gap-2">
+            <i data-lucide="smartphone" class="w-5 h-5 text-amber-300"></i>
+            <h3 class="font-display font-bold text-sm">How to Install App on Your Phone</h3>
+          </div>
+          <div class="space-y-2 text-xs text-emerald-50/90 leading-relaxed">
+            <div class="bg-white/10 rounded-xl p-2.5">
+              <strong class="text-amber-300 block mb-0.5">Android (Google Chrome):</strong>
+              Tap the <strong>3 dots (⋮)</strong> in the top-right corner of Chrome and select <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.
+            </div>
+            <div class="bg-white/10 rounded-xl p-2.5">
+              <strong class="text-amber-300 block mb-0.5">iPhone / iPad (Safari):</strong>
+              Tap the <strong>Share icon (□↑)</strong> at the bottom of Safari, scroll down, and tap <strong>"Add to Home Screen"</strong>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== STICKY BOTTOM NAVIGATION BAR (4 TABS) ==================== -->
+    <nav aria-label="Primary Mobile Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 sm:rounded-b-[2rem] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-emerald-700 bg-emerald-50 font-bold transition">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+          <span class="text-[11px]">Home Feed</span>
+        </button>
+
+        <button onclick="switchTab('eresources')" data-tab="eresources" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="library" class="w-5 h-5"></i>
+          <span class="text-[11px]">E-Resources</span>
+        </button>
+
+        <button onclick="switchTab('services')" data-tab="services" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+          <span class="text-[11px]">Services</span>
+        </button>
+
+        <button onclick="switchTab('portals')" data-tab="portals" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium transition">
+          <i data-lucide="globe" class="w-5 h-5"></i>
+          <span class="text-[11px]">Portals &amp; QR</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODAL 1: IN-APP BLOG ARTICLE READER ==================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[480px] max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+      <!-- Reader Top Bar -->
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+        <span id="reader-source-badge" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold truncate">
+          MVM Library Update
+        </span>
+        <div class="flex items-center gap-1.5">
+          <a id="reader-external-link" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1">
+            <span>Open in Browser</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <button onclick="closeReaderModal()" aria-label="Close Reader" class="min-h-[38px] min-w-[38px] rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reader Content -->
+      <div class="p-5 overflow-y-auto space-y-3">
+        <div id="reader-date" class="text-xs font-semibold text-slate-400"></div>
+        <h2 id="reader-title" class="font-display font-extrabold text-xl text-slate-900 leading-snug"></h2>
+        <div id="reader-body" class="wp-article-body pt-2 border-t border-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD CUSTOM E-RESOURCE ==================== -->
+  <div id="add-resource-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-base text-slate-900">Add Custom E-Resource Link</h3>
+        <button onclick="closeAddResourceModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveCustomResource(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Portal / Resource Title *</label>
+          <input type="text" id="res-title" required placeholder="e.g., UG Question Bank 2024–25" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Website / Drive URL *</label>
+          <input type="url" id="res-url" required placeholder="https://..." class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Description</label>
+          <input type="text" id="res-desc" placeholder="e.g., Semester exam question papers PDF" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddResourceModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Save Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: QR CODE & INSTALL MODAL ==================== -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[380px] rounded-3xl shadow-2xl p-5 text-center space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">MVM Library Mobile App</span>
+        <button onclick="closeQrModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <h3 class="font-display font-extrabold text-lg text-slate-900">Scan to Launch on Mobile</h3>
+        <p class="text-xs text-slate-500">M.V. Muthiah Govt. Arts College for Women, Dindigul</p>
+      </div>
+
+      <div class="inline-flex p-4 bg-white rounded-2xl border-2 border-emerald-700/25 shadow-sm">
+        <div id="modal-qrcode"></div>
+      </div>
+
+      <p id="qr-url-label" class="text-[11px] text-slate-500 break-all bg-slate-50 p-2 rounded-xl border border-slate-200"></p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="copyAppLink()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy URL</span>
+        </button>
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="min-h-[42px] px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install App</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION BANNER ==================== -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] sm:max-w-[400px] bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-white/10 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Action completed</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. Register Inline PWA Manifest & SVG App Icon dynamically
+    (function setupInlinePwaManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#065f46"/><rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="#fbbf24" stroke-width="14"/><path d="M152 156h88c18 0 32 14 32 32v176c-12-10-26-16-42-16h-78V156zm208 0h-88c-18 0-32 14-32 32v176c12-10 26-16 42-16h78V156z" fill="#ffffff"/><circle cx="256" cy="116" r="20" fill="#fbbf24"/></svg>`;
+        const iconUri = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+        const manifest = {
+          name: 'MVM Central Library - M.V. Muthiah Govt. Arts College for Women',
+          short_name: 'MVM Library',
+          description: 'Official mobile companion for the Central Library of M.V. Muthiah Government Arts College for Women, Dindigul.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#065f46',
+          icons: [
+            { src: iconUri, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconUri, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (err) {
+        console.warn('Inline manifest setup skipped:', err);
+      }
+    })();
+
+    // 2. Capture beforeinstallprompt for supported Android/Chrome browsers
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          closeQrModal();
+        });
+      } else {
+        closeQrModal();
+        switchTab('portals');
+        showToast('Use your browser menu → "Add to Home Screen" to install');
+      }
+    }
+
+    // 3. Official WordPress Blog Sources Configuration
+    const BLOG_SOURCES = {
+      main: {
+        key: 'main',
+        label: 'Main Library Blog',
+        domain: 'librarymvmgac.wordpress.com',
+        url: 'https://librarymvmgac.wordpress.com',
+        api: 'https://public-api.wordpress.com/rest/v1.1/sites/librarymvmgac.wordpress.com/posts/?number=8'
+      },
+      dgl: {
+        key: 'dgl',
+        label: 'Dindigul Portal',
+        domain: 'librarymvmgacdgl.wordpress.com',
+        url: 'https://librarymvmgacdgl.wordpress.com',
+        api: 'https://public-api.wordpress.com/rest/v1.1/sites/librarymvmgacdgl.wordpress.com/posts/?number=8'
+      },
+      sgcom: {
+        key: 'sgcom',
+        label: 'SGCom Library',
+        domain: 'librarymvmgacsgcom.wordpress.com',
+        url: 'https://librarymvmgacsgcom.wordpress.com',
+        api: 'https://public-api.wordpress.com/rest/v1.1/sites/librarymvmgacsgcom.wordpress.com/posts/?number=8'
+      },
+      reports: {
+        key: 'reports',
+        label: 'Library Reports',
+        domain: 'librarymvmgacreports.wordpress.com',
+        url: 'https://librarymvmgacreports.wordpress.com',
+        api: 'https://public-api.wordpress.com/rest/v1.1/sites/librarymvmgacreports.wordpress.com/posts/?number=8'
+      }
+    };
+
+    // Fallback curated posts if offline or if WordPress API is temporarily unreachable
+    const FALLBACK_POSTS = {
+      main: [
+        {
+          ID: 'fb-1',
+          title: 'Welcome to MVM Central Library Digital Portal – E-Resources & OPAC Access',
+          date: '2026-11-18T10:00:00+05:30',
+          URL: 'https://librarymvmgac.wordpress.com',
+          categories: { 'Announcements': { name: 'Announcements' } },
+          excerpt: '<p>Students and faculty members of M.V. Muthiah Government Arts College for Women, Dindigul can access N-LIST e-journals, ONOS resources, and university question banks online.</p>',
+          content: '<p>Welcome to the official digital companion of the <strong>Central Library, M.V. Muthiah Government Arts College for Women, Dindigul</strong>.</p><p>Through our WordPress library portals, students and research scholars can stay updated with new book arrivals, competitive exam study materials, N-LIST/ONOS login instructions, and previous year question papers.</p><p>Tap <strong>Open in Browser</strong> above to view full attachments and downloadable PDFs on the official blog.</p>'
+        },
+        {
+          ID: 'fb-2',
+          title: 'INFLIBNET N-LIST & One Nation One Subscription (ONOS) Student Activation',
+          date: '2026-11-05T11:30:00+05:30',
+          URL: 'https://librarymvmgac.wordpress.com',
+          categories: { 'E-Resources': { name: 'E-Resources' } },
+          excerpt: '<p>UG, PG students and research scholars are informed to activate their N-LIST and ONOS e-resource credentials at the Central Library digital counter.</p>',
+          content: '<p>All UG, PG students, and research scholars are encouraged to register their institutional email IDs at the Central Library to activate remote access to thousands of peer-reviewed e-journals and e-books via <strong>N-LIST</strong> and <strong>ONOS</strong>.</p>'
+        },
+        {
+          ID: 'fb-3',
+          title: 'Competitive Examination Corner: TNPSC, UGC-NET & UPSC Reference Books',
+          date: '2026-10-22T09:45:00+05:30',
+          URL: 'https://librarymvmgac.wordpress.com',
+          categories: { 'New Arrivals': { name: 'New Arrivals' } },
+          excerpt: '<p>Updated editions of TNPSC Group I/II/IV, UGC-NET Paper 1 & Subject guides, and banking exam handbooks are now available for reference.</p>',
+          content: '<p>The Central Library has added new editions of competitive examination reference books including TNPSC, UPSC, SSC, and UGC-NET guides in the Career & Competitive Exam Section.</p>'
+        }
+      ],
+      dgl: [
+        {
+          ID: 'dgl-1',
+          title: 'MVMGAC Dindigul Library – Department-Wise Syllabus & Question Bank Index',
+          date: '2026-11-12T10:15:00+05:30',
+          URL: 'https://librarymvmgacdgl.wordpress.com',
+          categories: { 'Question Banks': { name: 'Question Banks' } },
+          excerpt: '<p>Browse semester-wise Mother Teresa Women’s University previous year question papers organized by department.</p>',
+          content: '<p>Access archived semester examination question papers across Arts, Science, and Commerce disciplines via the MVMGAC Dindigul Library portal.</p>'
+        }
+      ],
+      sgcom: [
+        {
+          ID: 'sgcom-1',
+          title: 'SGCom Subject Gateway – Open Access Commerce, Management & Economics Journals',
+          date: '2026-11-08T14:00:00+05:30',
+          URL: 'https://librarymvmgacsgcom.wordpress.com',
+          categories: { 'Subject Gateway': { name: 'Subject Gateway' } },
+          excerpt: '<p>Curated directory of open-access journals, RBI statistical handbooks, and e-books for Commerce and Economics researchers.</p>',
+          content: '<p>The SGCom Library Portal curates verified open-access databases, financial reports, and academic journals for students and faculty.</p>'
+        }
+      ],
+      reports: [
+        {
+          ID: 'rep-1',
+          title: 'National Library Week & Book Exhibition Report – MVMGAC Dindigul',
+          date: '2026-11-14T15:30:00+05:30',
+          URL: 'https://librarymvmgacreports.wordpress.com',
+          categories: { 'Events & Reports': { name: 'Events & Reports' } },
+          excerpt: '<p>Highlights from the annual book exhibition, best library user awards, and information literacy orientation sessions.</p>',
+          content: '<p>The Central Library organized user awareness workshops, reading competitions, and a multi-publisher book exhibition with active participation from students and faculty across all departments.</p>'
+        }
+      ]
+    };
+
+    let currentBlogKey = 'main';
+    let loadedPostsCache = [];
+
+    // 4. Live Library Status Indicator (Mon–Fri, 9:30 AM – 5:00 PM IST)
+    function updateLibraryOpenStatus() {
+      const now = new Date();
+      const day = now.getDay(); // 0 Sun, 6 Sat
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      const openMin = 9 * 60 + 30;  // 9:30 AM
+      const closeMin = 17 * 60;     // 5:00 PM
+
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+
+      const isWeekday = day >= 1 && day <= 5;
+      const isWithinHours = minutes >= openMin && minutes < closeMin;
+
+      if (isWeekday && isWithinHours) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Library Open Now';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Currently Closed • Opens 9:30 AM';
+      }
+    }
+
+    // 5. Fetch & Render WordPress Posts
+    async function selectBlogSource(key) {
+      currentBlogKey = key;
+      const source = BLOG_SOURCES[key];
+
+      // Update active pill styling
+      document.querySelectorAll('.blog-pill').forEach((btn) => {
+        if (btn.dataset.blog === key) {
+          btn.className = 'blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-sm transition';
+        } else {
+          btn.className = 'blog-pill shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+        }
+      });
+
+      document.getElementById('active-blog-title').textContent = source.domain;
+      document.getElementById('active-blog-external').href = source.url;
+      document.getElementById('feed-search-input').value = '';
+
+      await loadBlogPosts(key);
+    }
+
+    async function loadBlogPosts(key) {
+      const source = BLOG_SOURCES[key];
+      const container = document.getElementById('posts-container');
+      const modeBadge = document.getElementById('feed-mode-badge');
+
+      // Show skeleton loaders
+      container.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5 animate-pulse">
+          <div class="h-3 w-24 bg-slate-200 rounded"></div>
+          <div class="h-4 w-5/6 bg-slate-200 rounded"></div>
+          <div class="h-3 w-full bg-slate-100 rounded"></div>
+          <div class="h-3 w-2/3 bg-slate-100 rounded"></div>
+        </div>
+      `).join('');
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        const response = await fetch(source.api, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+
+        if (data && Array.isArray(data.posts) && data.posts.length > 0) {
+          loadedPostsCache = data.posts;
+          modeBadge.textContent = 'Live WordPress Feed';
+          modeBadge.className = 'ml-1.5 px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-900 text-[10px] font-bold';
+          renderPosts(loadedPostsCache);
+        } else {
+          throw new Error('Empty feed');
+        }
+      } catch (err) {
+        loadedPostsCache = FALLBACK_POSTS[key] || FALLBACK_POSTS.main;
+        modeBadge.textContent = 'Offline / Quick Preview';
+        modeBadge.className = 'ml-1.5 px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 text-[10px] font-bold';
+        renderPosts(loadedPostsCache);
+      }
+    }
+
+    function refreshCurrentFeed() {
+      showToast('Refreshing ' + BLOG_SOURCES[currentBlogKey].domain + '...');
+      loadBlogPosts(currentBlogKey);
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html || '';
+      return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
+    function formatPostDate(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return 'Library Update';
+      }
+    }
+
+    function renderPosts(posts) {
+      const container = document.getElementById('posts-container');
+      if (!posts || posts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">No matching posts found</p>
+            <p class="text-xs text-slate-500">Try clearing your search filter or press "Web Search" to search the full WordPress blog.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = posts.map((post, idx) => {
+        const catNames = post.categories ? Object.keys(post.categories) : [];
+        const badgeText = catNames.length > 0 ? catNames[0] : BLOG_SOURCES[currentBlogKey].label;
+        const cleanTitle = stripHtml(post.title);
+        const cleanExcerpt = stripHtml(post.excerpt).slice(0, 145) + (stripHtml(post.excerpt).length > 145 ? '...' : '');
+        const dateLabel = formatPostDate(post.date);
+        const thumbUrl = post.featured_image || '';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-400 transition overflow-hidden">
+            ${thumbUrl ? `<img src="${thumbUrl}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-full h-36 object-cover border-b border-slate-100" />` : ''}
+            <div class="p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 font-bold truncate max-w-[65%]">
+                  ${badgeText}
+                </span>
+                <span class="text-slate-400 font-medium shrink-0">${dateLabel}</span>
+              </div>
+
+              <h3 onclick="openPostReader(${idx})" class="font-display font-bold text-[15px] text-slate-900 leading-snug cursor-pointer hover:text-emerald-700">
+                ${cleanTitle}
+              </h3>
+
+              <p class="text-xs text-slate-600 leading-relaxed">
+                ${cleanExcerpt || 'Tap below to read the full library circular and view attached resources.'}
+              </p>
+
+              <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+                <button onclick="openPostReader(${idx})" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                  <span>Read Full Post</span>
+                </button>
+                <a href="${post.URL}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-slate-500 hover:text-emerald-700 text-xs font-semibold inline-flex items-center gap-1">
+                  <span>Browser</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterFeedLocally(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        renderPosts(loadedPostsCache);
+        return;
+      }
+      const filtered = loadedPostsCache.filter((p) => {
+        const title = stripHtml(p.title).toLowerCase();
+        const excerpt = stripHtml(p.excerpt).toLowerCase();
+        return title.includes(q) || excerpt.includes(q);
+      });
+      renderPosts(filtered);
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('feed-search-input').value.trim();
+      const baseUrl = BLOG_SOURCES[currentBlogKey].url;
+      if (q) {
+        window.open(`${baseUrl}/?s=${encodeURIComponent(q)}`, '_blank', 'noopener');
+      } else {
+        window.open(baseUrl, '_blank', 'noopener');
+      }
+    }
+
+    // 6. In-App Post Reader Modal
+    function openPostReader(index) {
+      const post = loadedPostsCache[index];
+      if (!post) return;
+
+      document.getElementById('reader-source-badge').textContent = BLOG_SOURCES[currentBlogKey].domain;
+      document.getElementById('reader-date').textContent = 'Published: ' + formatPostDate(post.date);
+      document.getElementById('reader-title').innerHTML = post.title;
+      document.getElementById('reader-body').innerHTML = post.content || post.excerpt || '<p>Open in browser to read full details.</p>';
+      document.getElementById('reader-external-link').href = post.URL;
+
+      document.getElementById('reader-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeReaderModal() {
+      document.getElementById('reader-modal').classList.add('hidden');
+    }
+
+    // 7. E-Resources Management (Default + localStorage Custom Links)
+    const DEFAULT_ERESOURCES = [
+      {
+        id: 'opac',
+        title: 'Web OPAC / Library Catalog',
+        desc: 'Search books, author titles & availability on the library blog catalog',
+        url: 'https://librarymvmgac.wordpress.com',
+        tag: 'Catalog',
+        color: 'emerald'
+      },
+      {
+        id: 'nlist',
+        title: 'INFLIBNET N-LIST E-Resources',
+        desc: '6,000+ e-journals & 1,99,500+ e-books for college students & faculty',
+        url: 'https://nlist.inflibnet.ac.in',
+        tag: 'E-Journals',
+        color: 'amber'
+      },
+      {
+        id: 'onos',
+        title: 'ONOS (One Nation One Subscription)',
+        desc: 'National scholarly journal access portal for Government Colleges',
+        url: 'https://www.onos.gov.in',
+        tag: 'National Portal',
+        color: 'teal'
+      },
+      {
+        id: 'ndli',
+        title: 'National Digital Library of India (NDLI)',
+        desc: 'Free textbooks, thesis papers, audio lectures & study materials',
+        url: 'https://ndl.iitkgp.ac.in',
+        tag: 'Digital Library',
+        color: 'indigo'
+      },
+      {
+        id: 'qbank',
+        title: 'Previous Year Question Papers',
+        desc: 'Mother Teresa Women’s University semester exam question archives',
+        url: 'https://librarymvmgacdgl.wordpress.com',
+        tag: 'Exam Prep',
+        color: 'rose'
+      },
+      {
+        id: 'shodhganga',
+        title: 'Shodhganga & Institutional Theses',
+        desc: 'Open-access Indian electronic theses and dissertations repository',
+        url: 'https://shodhganga.inflibnet.ac.in',
+        tag: 'Research',
+        color: 'slate'
+      }
+    ];
+
+    function getCustomResources() {
+      try {
+        return JSON.parse(localStorage.getItem('mvm_custom_eresources') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderEResources() {
+      const customList = getCustomResources();
+      const allResources = [...customList, ...DEFAULT_ERESOURCES];
+      const grid = document.getElementById('eresources-grid');
+
+      grid.innerHTML = allResources.map((item) => {
+        const isCustom = Boolean(item.isCustom);
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 hover:border-emerald-500 shadow-sm transition flex items-center justify-between gap-3">
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold uppercase">
+                    ${item.tag || 'E-Resource'}
+                  </span>
+                  ${isCustom ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Custom</span>' : ''}
+                </div>
+                <h3 class="font-display font-bold text-sm text-slate-900 mt-1 truncate">${item.title}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">${item.desc || item.url}</p>
+              </div>
+            </a>
+
+            <div class="flex items-center gap-1 shrink-0">
+              ${isCustom ? `
+                <button onclick="deleteCustomResource('${item.id}')" aria-label="Delete custom link" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Open link" class="w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openAddResourceModal() {
+      document.getElementById('add-resource-modal').classList.remove('hidden');
+    }
+
+    function closeAddResourceModal() {
+      document.getElementById('add-resource-modal').classList.add('hidden');
+    }
+
+    function saveCustomResource(e) {
+      e.preventDefault();
+      const title = document.getElementById('res-title').value.trim();
+      const url = document.getElementById('res-url').value.trim();
+      const desc = document.getElementById('res-desc').value.trim();
+      if (!title || !url) return;
+
+      const list = getCustomResources();
+      list.unshift({
+        id: 'custom-' + Date.now(),
+        title,
+        url,
+        desc,
+        tag: 'Pinned Link',
+        isCustom: true
+      });
+      localStorage.setItem('mvm_custom_eresources', JSON.stringify(list));
+
+      document.getElementById('res-title').value = '';
+      document.getElementById('res-url').value = '';
+      document.getElementById('res-desc').value = '';
+      closeAddResourceModal();
+      renderEResources();
+      showToast('Custom resource added!');
+    }
+
+    function deleteCustomResource(id) {
+      const updated = getCustomResources().filter((item) => item.id !== id);
+      localStorage.setItem('mvm_custom_eresources', JSON.stringify(updated));
+      renderEResources();
+      showToast('Link removed');
+    }
+
+    // 8. Services Accordions & Ask a Librarian Form
+    function toggleAccordion(id) {
+      const panel = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      panel.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function buildFormattedInquiryText() {
+      const name = document.getElementById('req-name').value.trim();
+      const dept = document.getElementById('req-dept').value.trim();
+      const type = document.getElementById('req-type').value;
+      const msg = document.getElementById('req-message').value.trim();
+
+      if (!name || !dept || !msg) {
+        showToast('Please fill in Name, Dept/Roll No, and Message first.');
+        return null;
+      }
+
+      return {
+        name,
+        dept,
+        type,
+        msg,
+        formatted: `*MVM Central Library Request*\nName: ${name}\nDept/Roll No: ${dept}\nType: ${type}\nDetails: ${msg}`
+      };
+    }
+
+    function sendViaWhatsApp() {
+      const data = buildFormattedInquiryText();
+      if (!data) return;
+      saveInquiryLocally(data);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(data.formatted)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    function submitLibrarianQuery(e) {
+      e.preventDefault();
+      const data = buildFormattedInquiryText();
+      if (!data) return;
+      saveInquiryLocally(data);
+
+      const subject = encodeURIComponent(`[MVM Library] ${data.type} - ${data.name}`);
+      const body = encodeURIComponent(data.formatted);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      showToast('Request saved & email composer opened!');
+    }
+
+    function saveInquiryLocally(data) {
+      try {
+        const existing = JSON.parse(localStorage.getItem('mvm_library_queries') || '[]');
+        existing.unshift({ ...data, time: new Date().toLocaleDateString('en-IN') });
+        localStorage.setItem('mvm_library_queries', JSON.stringify(existing.slice(0, 5)));
+        renderSavedQueries();
+      } catch {}
+    }
+
+    function renderSavedQueries() {
+      try {
+        const list = JSON.parse(localStorage.getItem('mvm_library_queries') || '[]');
+        const box = document.getElementById('saved-queries-box');
+        const container = document.getElementById('saved-queries-list');
+        if (!list.length) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        container.innerHTML = list.map((q) => `
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-xs">
+            <div class="flex justify-between font-bold text-slate-800">
+              <span>${q.type}</span>
+              <span class="text-slate-400 font-normal">${q.time}</span>
+            </div>
+            <p class="text-slate-600 mt-0.5 line-clamp-2">${q.msg}</p>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    function clearSavedQueries() {
+      localStorage.removeItem('mvm_library_queries');
+      renderSavedQueries();
+      showToast('Request history cleared');
+    }
+
+    // 9. Bottom Tab Navigation Controller
+    function switchTab(tabName) {
+      const sections = ['home', 'eresources', 'services', 'portals'];
+      sections.forEach((sec) => {
+        const el = document.getElementById('tab-' + sec);
+        if (sec === tabName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-emerald-700 bg-emerald-50 font-bold transition';
+        } else {
+          btn.className = 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-medium transition';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 10. QR Code Generation & Clipboard Helpers
+    function getShareableAppUrl() {
+      const href = window.location.href;
+      // If previewed inside a blob/srcdoc sandbox, default to main institutional portal URL so QR is always valid
+      if (!href.startsWith('http')) {
+        return 'https://librarymvmgac.wordpress.com';
+      }
+      return href;
+    }
+
+    function renderQrCodes() {
+      const shareUrl = getShareableAppUrl();
+      document.getElementById('qr-url-label').textContent = shareUrl;
+
+      const inlineTarget = document.getElementById('inline-qrcode');
+      const modalTarget = document.getElementById('modal-qrcode');
+
+      if (typeof QRCode !== 'undefined') {
+        inlineTarget.innerHTML = '';
+        modalTarget.innerHTML = '';
+
+        new QRCode(inlineTarget, {
+          text: shareUrl,
+          width: 150,
+          height: 150,
+          colorDark: '#064e3b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        new QRCode(modalTarget, {
+          text: shareUrl,
+          width: 190,
+          height: 190,
+          colorDark: '#064e3b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    function openQrModal() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function copyAppLink() {
+      const url = getShareableAppUrl();
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('App URL copied to clipboard!');
+    }
+
+    // 11. Toast Feedback Helper
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateLibraryOpenStatus();
+      setInterval(updateLibraryOpenStatus, 60000);
+
+      selectBlogSource('main');
+      renderEResources();
+      renderSavedQueries();
+      renderQrCodes();
+    });
+  </script>
+</body>
+</html>
